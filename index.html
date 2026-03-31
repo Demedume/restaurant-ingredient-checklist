@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>რესტორნის ინგრედიენტების შემოწმების აპლიკაცია</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .column {
+            flex: 1;
+            min-width: 300px;
+            margin: 10px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: white;
+        }
+        h2 {
+            text-align: center;
+        }
+        .checkbox-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .checkbox-list li {
+            margin: 10px 0;
+        }
+        #shopping-list {
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) {
+            body {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="column">
+        <h2>მზარეულობები</h2>
+        <ul class="checkbox-list" id="dish-list">
+            <li><input type="checkbox" id="dish1" value="Tomato Salad" onclick="updateShoppingList('Tomato Salad', this)"> სალათი თომატით</li>
+            <li><input type="checkbox" id="dish2" value="Chicken Soup" onclick="updateShoppingList('Chicken Soup', this)"> ქათმის წვნიანი</li>
+            <li><input type="checkbox" id="dish3" value="Pasta" onclick="updateShoppingList('Pasta', this)"> პასტა</li>
+            <li><input type="checkbox" id="dish4" value="Pizza" onclick="updateShoppingList('Pizza', this)"> პიცა</li>
+        </ul>
+        <input type="text" id="new-dish" placeholder="ახალი კერძი" />
+        <button onclick="addDish()">დამატება</button>
+    </div>
+    <div class="column">
+        <h2>მჭედლური სიაღი</h2>
+        <div id="shopping-list"></div>
+    </div>
+    <script>
+        const ingredientMap = {
+            'Tomato Salad': ['თომატი', 'შავი წიწაკა', 'ზეთით'],
+            'Chicken Soup': ['ქათმები', 'წყალი', 'ქონდარი'],
+            'Pasta': ['პასტა', 'პარმეზანი', 'სოფტ ჩიფსები'],
+            'Pizza': ['სტუმი', 'პური', 'თანამედროვე პიკანტო სოუსი']
+        };
+
+        function updateShoppingList(dish, checkbox) {
+            const shoppingListElem = document.getElementById('shopping-list');
+            const ingredients = ingredientMap[dish];
+
+            if (checkbox.checked) {
+                ingredients.forEach(ingredient => {
+                    const listItem = document.createElement('div');
+                    listItem.textContent = ingredient;
+                    shoppingListElem.appendChild(listItem);
+                });
+            } else {
+                const items = shoppingListElem.childNodes;
+                items.forEach(item => {
+                    if (ingredients.includes(item.textContent)) {
+                        shoppingListElem.removeChild(item);
+                    }
+                });
+            }
+        }
+
+        function addDish() {
+            const newDish = document.getElementById('new-dish').value;
+            if (newDish) {
+                const newCheckbox = document.createElement('li');
+                newCheckbox.innerHTML = `<input type='checkbox' onclick='updateShoppingList(\'${newDish}\', this)'/> ${newDish}`;
+                document.getElementById('dish-list').appendChild(newCheckbox);
+                document.getElementById('new-dish').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
