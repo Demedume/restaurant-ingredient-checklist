@@ -3,98 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>რესტორნის ინგრედიენტების შემოწმების აპლიკაცია</title>
+    <title>რეცეპტები</title>
     <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            margin: 0;
-            padding: 20px;
-            background-color: #f8f9fa;
-        }
-        .column {
-            flex: 1;
-            min-width: 300px;
-            margin: 10px;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            background-color: white;
-        }
-        h2 {
-            text-align: center;
-        }
-        .checkbox-list {
-            list-style-type: none;
-            padding: 0;
-        }
-        .checkbox-list li {
-            margin: 10px 0;
-        }
-        #shopping-list {
-            margin-top: 20px;
-        }
-        @media (max-width: 600px) {
-            body {
-                flex-direction: column;
-            }
-        }
+        body { font-family: Arial, sans-serif; }
+        .container { display: flex; }
+        .dishes { width: 50%; padding: 20px; }
+        .shopping-list { width: 50%; padding: 20px; }
+        .dish { margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; }
+        .highlight { background-color: #f0f0f0; }
+        .draggable { cursor: move; }
     </style>
 </head>
 <body>
-    <div class="column">
-        <h2>მზარეულობები</h2>
-        <ul class="checkbox-list" id="dish-list">
-            <li><input type="checkbox" id="dish1" value="Tomato Salad" onclick="updateShoppingList('Tomato Salad', this)"> სალათი თომატით</li>
-            <li><input type="checkbox" id="dish2" value="Chicken Soup" onclick="updateShoppingList('Chicken Soup', this)"> ქათმის წვნიანი</li>
-            <li><input type="checkbox" id="dish3" value="Pasta" onclick="updateShoppingList('Pasta', this)"> პასტა</li>
-            <li><input type="checkbox" id="dish4" value="Pizza" onclick="updateShoppingList('Pizza', this)"> პიცა</li>
-        </ul>
-        <input type="text" id="new-dish" placeholder="ახალი კერძი" />
-        <button onclick="addDish()">დამატება</button>
-    </div>
-    <div class="column">
-        <h2>მჭედლური სიაღი</h2>
-        <div id="shopping-list"></div>
+    <div class="container">
+        <div class="dishes">
+            <h2>რეცხობები</h2>
+            <div id="dish-1" class="dish draggable" draggable="true" data-priority="1">
+                <h3>პიცა</h3>
+                <p>ინგრედიენტები: პური, ტომატის სოუსი, ყველი</p>
+                <label for="people-pizza">ბრძანა ადამიანების რაოდენობა:</label>
+                <input type="number" id="people-pizza" value="1" min="1">
+            </div>
+            <div id="dish-2" class="dish draggable" draggable="true" data-priority="2">
+                <h3>სალათი</h3>
+                <p>ინგრედიენტები: მწვანილი, ძეხვი, ლიმონი</p>
+                <label for="people-salad">ბრძანა ადამიანების რაოდენობა:</label>
+                <input type="number" id="people-salad" value="1" min="1">
+            </div>
+            <div id="dish-3" class="dish draggable" draggable="true" data-priority="3">
+                <h3>ქათმის წვნიანი</h3>
+                <p>ინგრედიენტები: ქათამი, ბულიონი, ბოსტნეული</p>
+                <label for="people-soup">ბრძანა ადამიანების რაოდენობა:</label>
+                <input type="number" id="people-soup" value="1" min="1">
+            </div>
+        </div>
+        <div class="shopping-list">
+            <h2>შოპინგის სია</h2>
+            <ul id="shopping-list">
+                <li>პური</li>
+                <li>ტომატის სოუსი</li>
+                <li>ყველი</li>
+                <li>მწვანილი</li>
+                <li>ძეხვი</li>
+                <li>ლიმონი</li>
+                <li>ქათამი</li>
+                <li>ბულიონი</li>
+                <li>ბოსტნეული</li>
+            </ul>
+        </div>
     </div>
     <script>
-        const ingredientMap = {
-            'Tomato Salad': ['თომატი', 'შავი წიწაკა', 'ზეთით'],
-            'Chicken Soup': ['ქათმები', 'წყალი', 'ქონდარი'],
-            'Pasta': ['პასტა', 'პარმეზანი', 'სოფტ ჩიფსები'],
-            'Pizza': ['სტუმი', 'პური', 'თანამედროვე პიკანტო სოუსი']
-        };
-
-        function updateShoppingList(dish, checkbox) {
-            const shoppingListElem = document.getElementById('shopping-list');
-            const ingredients = ingredientMap[dish];
-
-            if (checkbox.checked) {
-                ingredients.forEach(ingredient => {
-                    const listItem = document.createElement('div');
-                    listItem.textContent = ingredient;
-                    shoppingListElem.appendChild(listItem);
-                });
-            } else {
-                const items = shoppingListElem.childNodes;
-                items.forEach(item => {
-                    if (ingredients.includes(item.textContent)) {
-                        shoppingListElem.removeChild(item);
-                    }
-                });
+        const dishes = document.querySelectorAll('.draggable');
+        dishes.forEach(dish => {
+            dish.addEventListener('dragstart', dragStart);
+            dish.addEventListener('dragover', dragOver);
+            dish.addEventListener('drop', drop);
+        });
+        function dragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+        }
+        function dragOver(e) {
+            e.preventDefault();
+        }
+        function drop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text/plain');
+            const draggedElement = document.getElementById(id);
+            const dropzone = e.target.closest('.dish');
+            if (dropzone) {
+                const priorityA = parseInt(draggedElement.dataset.priority);
+                const priorityB = parseInt(dropzone.dataset.priority);
+                if (priorityA < priorityB) {
+                    dropzone.before(draggedElement);
+                } else {
+                    dropzone.after(draggedElement);
+                }
+                updatePriorities();
             }
         }
-
-        function addDish() {
-            const newDish = document.getElementById('new-dish').value;
-            if (newDish) {
-                const newCheckbox = document.createElement('li');
-                newCheckbox.innerHTML = `<input type='checkbox' onclick='updateShoppingList(\'${newDish}\', this)'/> ${newDish}`;
-                document.getElementById('dish-list').appendChild(newCheckbox);
-                document.getElementById('new-dish').value = '';
-            }
+        function updatePriorities() {
+            dishes.forEach((dish, index) => {
+                dish.dataset.priority = index + 1;
+            });
         }
     </script>
 </body>
